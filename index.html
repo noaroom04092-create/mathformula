@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>한눈에 보는 고등 수학 공식 마스터 (Math Formula Master)</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              light: '#f4f6fa',
+              dark: '#0f172a',
+              primary: '#1e3a8a', // Deep Blue
+              secondary: '#10b981', // Mint Green
+              accent: '#3b82f6',
+            }
+          },
+          boxShadow: {
+            'premium': '0 10px 30px -10px rgba(0, 0, 0, 0.1), 0 1px 3px 0 rgba(0, 0, 0, 0.05)',
+            'premium-dark': '0 10px 30px -10px rgba(0, 0, 0, 0.5), 0 1px 3px 0 rgba(0, 0, 0, 0.3)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- MathJax CDN (수학 공식 렌더링용) -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre']
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+  <!-- Canvas Confetti CDN (퀴즈 정답 축하 폭죽 효과) -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <style>
+    /* 폰트 설정 (수식을 돋보이게 하면서 가독성 향상) */
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap');
+    
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      transition: background-color 0.3s, color 0.3s;
+    }
+    
+    .math-font {
+      font-family: 'Playfair Display', serif;
+    }
+
+    /* 카드 뒤집기 및 흔들기 애니메이션 */
+    .shake-anim {
+      animation: shake 0.5s ease-in-out;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+
+    .bounce-badge {
+      animation: bounceBadge 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    @keyframes bounceBadge {
+      0% { transform: scale(0); opacity: 0; }
+      70% { transform: scale(1.2); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* 커스텀 스크롤바 디자인 */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 3px;
+    }
+    .dark ::-webkit-scrollbar-thumb {
+      background: #475569;
+    }
+  </style>
+</head>
+<body class="bg-[#f8fafc] text-slate-800 dark:bg-brand-dark dark:text-slate-100 min-h-screen flex flex-col antialiased">
+
+  <!-- 상단 네비게이션 헤더 -->
+  <header class="sticky top-0 z-40 bg-white/80 dark:bg-[#1e293b]/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 transition-colors">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <!-- 로고 아이콘 -->
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-emerald-500 flex items-center justify-center shadow-md">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-extrabold text-lg sm:text-xl tracking-tight text-slate-900 dark:text-white">공식 마스터</h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">highschool-math-formula-pwa</p>
+        </div>
+      </div>
+
+      <!-- 다크모드 및 초기화 스위치 -->
+      <div class="flex items-center space-x-3">
+        <!-- 데이터 초기화 버튼 -->
+        <button id="reset-btn" title="학습 데이터 초기화" class="p-2 text-slate-500 hover:text-red-500 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-all" onclick="resetProgress()">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path>
+          </svg>
+        </button>
+
+        <!-- 다크모드 토글 스위치 -->
+        <button id="theme-toggle" class="relative p-2 w-10 h-10 flex items-center justify-center bg-slate-100 dark:bg-slate-800 rounded-xl hover:scale-105 transition-all text-yellow-500 dark:text-blue-400">
+          <!-- 해 (라이트모드) -->
+          <svg id="theme-toggle-light-icon" class="w-5 h-5 hidden" fill="currentColor" viewBox="0 0 20 20">
+            <path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464a1 1 0 10-1.414-1.414l-.707.707a1 1 0 001.414 1.414l.707-.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 100 2h1z"></path>
+          </svg>
+          <!-- 달 (다크모드) -->
+          <svg id="theme-toggle-dark-icon" class="w-5 h-5 hidden" fill="currentColor" viewBox="0 0 20 20">
+            <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 대시보드 진행도 영역 -->
+  <section class="bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 text-white py-8 px-4 sm:px-6 lg:px-8 shadow-inner relative overflow-hidden">
+    <!-- 배경 기하학적 데코 -->
+    <div class="absolute inset-0 opacity-10">
+      <svg class="w-full h-full" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+        <defs>
+          <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+            <path d="M 40 0 L 0 0 0 40" fill="none" stroke="white" stroke-width="1"/>
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#grid)" />
+      </svg>
+    </div>
+
+    <div class="max-w-7xl mx-auto relative z-10">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
+        <!-- 인사말 -->
+        <div class="space-y-1">
+          <span class="bg-blue-500/30 text-blue-200 text-xs font-bold px-2.5 py-1 rounded-full uppercase tracking-wider">메타인지 트레이닝</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">수학 공식, 완벽 마스터!</h2>
+          <p class="text-blue-100 text-sm">알고 있는 공식과 모르는 공식을 구별하여 주도적으로 정복해 보세요.</p>
+        </div>
+
+        <!-- 진행 스탯 바 -->
+        <div class="md:col-span-2 space-y-3 bg-white/10 backdrop-blur-md rounded-2xl p-5 border border-white/10">
+          <div class="flex items-center justify-between text-sm">
+            <span class="font-bold flex items-center gap-1.5 text-blue-100">
+              <svg class="w-4 h-4 text-emerald-400" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+              </svg>
+              전체 오늘의 공식 달성도
+            </span>
+            <span class="font-black text-white text-lg" id="overall-percentage">0%</span>
+          </div>
+          <!-- 게이지 바 -->
+          <div class="w-full bg-slate-900/30 rounded-full h-4 overflow-hidden p-0.5 border border-white/5">
+            <div id="progress-bar-fill" class="bg-gradient-to-r from-emerald-400 to-teal-300 h-3 rounded-full transition-all duration-500 shadow-lg" style="width: 0%"></div>
+          </div>
+          <div class="flex justify-between text-xs text-blue-200">
+            <span>마스터 <strong id="checked-count" class="text-white text-sm">0</strong>개</span>
+            <span>전체 공식 <strong id="total-count" class="text-white text-sm font-semibold">0</strong>개</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 메인 레이아웃 -->
+  <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col lg:flex-row gap-8">
+    
+    <!-- 왼쪽: 필터 및 공식 카드 목록 영역 -->
+    <div class="flex-grow space-y-6">
+      
+      <!-- 학년 탭 영역 -->
+      <div class="bg-white dark:bg-[#1e293b] p-3 rounded-2xl shadow-premium dark:shadow-premium-dark border border-slate-200/60 dark:border-slate-800 transition-all">
+        <div class="flex flex-col space-y-3">
+          <!-- 대학년 선택 -->
+          <div class="flex gap-2 p-1 bg-slate-100 dark:bg-slate-900 rounded-xl">
+            <button onclick="changeGrade(1)" id="grade-1-btn" class="flex-1 py-2.5 px-4 text-sm font-black rounded-lg transition-all focus:outline-none flex items-center justify-center gap-1.5">
+              <span>고등학교 1학년</span>
+            </button>
+            <button onclick="changeGrade(2)" id="grade-2-btn" class="flex-1 py-2.5 px-4 text-sm font-black rounded-lg transition-all focus:outline-none flex items-center justify-center gap-1.5">
+              <span>고등학교 2학년</span>
+            </button>
+          </div>
+
+          <!-- 소과목 서브 버튼 (동적 렌더링) -->
+          <div id="sub-subject-container" class="flex flex-wrap gap-2 pt-1">
+            <!-- JavaScript로 동적 삽입 -->
+          </div>
+        </div>
+      </div>
+
+      <!-- 상단 툴 바 (학습 진도 필터 등) -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h3 class="text-lg font-bold text-slate-800 dark:text-slate-200 flex items-center gap-2">
+            <span id="current-subject-title">과목 선택</span>
+            <span id="subject-badge" class="text-xs bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold px-2 py-0.5 rounded-full"></span>
+          </h3>
+        </div>
+        
+        <!-- 마스터 상태 필터 (전체 / 학습 중 / 마스터함) -->
+        <div class="flex bg-slate-200/60 dark:bg-slate-800 p-1 rounded-xl self-start sm:self-auto">
+          <button onclick="changeStatusFilter('all')" id="filter-all-btn" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-white text-slate-900 shadow-sm dark:bg-slate-700 dark:text-white">
+            전체
+          </button>
+          <button onclick="changeStatusFilter('todo')" id="filter-todo-btn" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-600 dark:text-slate-400">
+            복습필요
+          </button>
+          <button onclick="changeStatusFilter('done')" id="filter-done-btn" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-600 dark:text-slate-400">
+            완료
+          </button>
+        </div>
+      </div>
+
+      <!-- 공식 카드 그리드 영역 -->
+      <div id="formula-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6 min-h-[300px]">
+        <!-- JavaScript를 통해 실시간 카드가 그려집니다. -->
+      </div>
+
+      <!-- 빈 상태 뷰 -->
+      <div id="empty-state" class="hidden flex-col items-center justify-center py-20 text-center bg-white dark:bg-[#1e293b] rounded-2xl border border-dashed border-slate-300 dark:border-slate-800 p-6 shadow-premium dark:shadow-premium-dark">
+        <div class="w-16 h-16 bg-slate-100 dark:bg-slate-900 rounded-full flex items-center justify-center mb-4">
+          <svg class="w-8 h-8 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+          </svg>
+        </div>
+        <p class="text-slate-500 dark:text-slate-400 font-bold">표시할 공식 카드가 없습니다.</p>
+        <p class="text-xs text-slate-400 dark:text-slate-500 mt-1">학년/과목 필터 및 학습상태 필터를 조정해보세요.</p>
+      </div>
+
+    </div>
+
+    <!-- 오른쪽: 오늘의 퀴즈 섹션 (PC에서 독립 레이아웃, 모바일에서는 하단 위치) -->
+    <aside class="w-full lg:w-80 shrink-0">
+      <div class="sticky top-24 space-y-6">
+        
+        <!-- 미니 퀴즈 대시보드 카드 -->
+        <div class="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-3xl p-6 shadow-premium dark:shadow-premium-dark border border-slate-700/50 relative overflow-hidden">
+          <div class="absolute -right-10 -bottom-10 w-32 h-32 bg-blue-500/10 rounded-full blur-xl"></div>
+          
+          <div class="flex items-center justify-between mb-4">
+            <span class="flex items-center gap-1.5 text-xs text-blue-300 font-bold bg-blue-500/20 px-2.5 py-1 rounded-full border border-blue-500/30">
+              <svg class="w-3.5 h-3.5 text-blue-300" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path>
+              </svg>
+              DAILY CHALLENGE
+            </span>
+            <span class="text-xs text-slate-400 font-bold" id="quiz-date"></span>
+          </div>
+
+          <h3 class="text-xl font-extrabold mb-1 tracking-tight">일일 도전 미니 퀴즈</h3>
+          <p class="text-xs text-slate-400 mb-5 leading-relaxed">공식을 실제 연계 문제에 적용해 보며 완벽하게 암기되었는지 점검하세요!</p>
+
+          <div class="space-y-4">
+            <!-- 퀴즈 1 상태 -->
+            <div class="flex items-center justify-between p-3 bg-white/5 rounded-xl border border-white/5">
+              <div class="flex items-center gap-2.5">
+                <div id="quiz-1-badge" class="w-7 h-7 rounded-lg bg-slate-700 flex items-center justify-center font-bold text-xs">1</div>
+                <div>
+                  <h4 class="text-xs font-bold">1번 다항식 연계 퀴즈</h4>
+                  <p class="text-[10px] text-slate-400" id="quiz-1-subject">고1 수학</p>
+                </div>
+              </div>
+              <button onclick="openQuizModal(0)" class="text-xs font-bold text-blue-400 hover:text-blue-300 focus:outline-none px-2.5 py-1 bg-blue-500/10 hover:bg-blue-500/20 rounded-md transition-all">풀기</button>
+            </div>
+
+            <!-- 퀴즈 2 상태 -->
+            <div class="flex items-center justify-between p-3 bg-white/5 rounded-xl border border-white/5">
+              <div class="flex items-center gap-2.5">
+                <div id="quiz-2-badge" class="w-7 h-7 rounded-lg bg-slate-700 flex items-center justify-center font-bold text-xs">2</div>
+                <div>
+                  <h4 class="text-xs font-bold">2번 미적분 연계 퀴즈</h4>
+                  <p class="text-[10px] text-slate-400" id="quiz-2-subject">고2 미적분</p>
+                </div>
+              </div>
+              <button onclick="openQuizModal(1)" class="text-xs font-bold text-blue-400 hover:text-blue-300 focus:outline-none px-2.5 py-1 bg-blue-500/10 hover:bg-blue-500/20 rounded-md transition-all">풀기</button>
+            </div>
+          </div>
+
+          <!-- 정답률 표시기 -->
+          <div class="mt-5 pt-4 border-t border-white/10 flex items-center justify-between text-xs">
+            <span class="text-slate-400">오늘의 정답 수</span>
+            <span class="font-extrabold text-blue-400 text-sm" id="quiz-score-display">0 / 2 문제 해결</span>
+          </div>
+        </div>
+
+        <!-- 팁 & 가이드 -->
+        <div class="bg-emerald-50 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-900/40 rounded-2xl p-5 text-emerald-800 dark:text-emerald-300">
+          <div class="flex items-start gap-3">
+            <svg class="w-5 h-5 shrink-0 mt-0.5 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+            <div class="space-y-1">
+              <h4 class="text-xs font-black">메타인지 학습법이란?</h4>
+              <p class="text-[11px] leading-relaxed opacity-90">아는 공식에는 <strong>[✅ 알아요]</strong>를, 아직 헷갈리거나 유도가 안 되는 공식은 <strong>[🔄 복습]</strong> 탭에 넣어보세요. 취약 과목만 따로 필터링해 반복 복습할 때 효율성이 극대화됩니다.</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </aside>
+
+  </main>
+
+  <!-- 미니 퀴즈 오버레이 모달 -->
+  <div id="quiz-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-[#1e293b] rounded-3xl max-w-lg w-full shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden transform scale-95 opacity-0 transition-all duration-300" id="quiz-modal-content">
+      <!-- 모달 상단 헤더 -->
+      <div class="bg-slate-50 dark:bg-[#1e293b] px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-brand-secondary"></span>
+          <span class="text-xs font-bold text-slate-400 tracking-wide uppercase">DAILY MINI QUIZ</span>
+        </div>
+        <button onclick="closeQuizModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-white transition-all p-1 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <!-- 모달 본문 영역 -->
+      <div class="p-6 space-y-5 max-h-[75vh] overflow-y-auto">
+        <div>
+          <span id="quiz-modal-tag" class="inline-block text-[10px] font-black tracking-wider bg-blue-100 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 px-2 py-0.5 rounded-full mb-2">#단원</span>
+          <h3 id="quiz-modal-title" class="text-base font-bold text-slate-800 dark:text-slate-100 leading-snug">이곳에 퀴즈 질문이 들어갑니다.</h3>
+        </div>
+
+        <!-- 퀴즈 수식 카드 -->
+        <div class="bg-slate-50 dark:bg-slate-900 rounded-2xl p-4 flex justify-center items-center min-h-[80px] border border-slate-150 dark:border-slate-800/40">
+          <div id="quiz-modal-math" class="math-font text-lg md:text-xl text-center text-slate-900 dark:text-white"></div>
+        </div>
+
+        <!-- 객관식 보기 영역 -->
+        <div class="space-y-2.5" id="quiz-options-container">
+          <!-- JS로 동적 삽입 -->
+        </div>
+
+        <!-- 결과 피드백 및 연계 공식 링크 (평소에는 숨겨져 있음) -->
+        <div id="quiz-feedback-box" class="hidden p-4 rounded-xl border transition-all">
+          <div class="flex items-center gap-2 mb-1.5">
+            <span id="quiz-feedback-result-icon" class="w-5 h-5 flex items-center justify-center rounded-full text-white text-xs font-black"></span>
+            <strong id="quiz-feedback-result-text" class="text-sm font-bold">결과 메시지</strong>
+          </div>
+          <p id="quiz-feedback-explanation" class="text-xs text-slate-600 dark:text-slate-400 mb-3 leading-relaxed">상세 해설 내용이 출력되는 영역입니다.</p>
+          <div class="flex gap-2">
+            <button id="quiz-link-to-formula" class="text-xs font-bold text-white bg-blue-600 hover:bg-blue-500 px-3 py-1.5 rounded-lg flex items-center gap-1 transition-all">
+              <span>연계 공식 학습 카드로 바로가기</span>
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 모달 하단 푸터 -->
+      <div class="bg-slate-50 dark:bg-slate-900/50 px-6 py-4 border-t border-slate-100 dark:border-slate-800 flex justify-end">
+        <button id="quiz-submit-btn" class="px-5 py-2.5 bg-blue-600 text-white rounded-xl text-sm font-bold shadow-md hover:bg-blue-500 focus:outline-none transition-all disabled:opacity-50">제출하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 푸터 정보 영역 -->
+  <footer class="mt-auto bg-white dark:bg-[#0b0f19] border-t border-slate-200 dark:border-slate-900 py-6 text-center text-slate-400 dark:text-slate-500 text-xs">
+    <div class="max-w-7xl mx-auto px-4">
+      <p class="font-bold mb-1 text-slate-500 dark:text-slate-400">&copy; 2026 Math Formula Master. All Rights Reserved.</p>
+      <p>메타인지 활용 고등 수학 공식 암기 트레이닝 웹앱 (PWA Ready)</p>
+    </div>
+  </footer>
+
+  <!-- ========================================== -->
+  <!--               JAVASCRIPT                   -->
+  <!-- ========================================== -->
+  <script>
+    // ------------------------------------------
+    // 1. 고등학교 수학 공식 데이터베이스 (JSON)
+    // ------------------------------------------
+    const formulasDB = [
+      // 1학년 1학기 수학
+      {
+        id: "g1s1-1",
+        grade: 1,
+        subject: "math1-1",
+        subjectName: "1학기 수학",
+        chapter: "다항식",
+        title: "곱셈공식 (세 수의 합의 제곱)",
+        difficulty: "필수",
+        latex: "$$(a+b+c)^2 = a^2+b^2+c^2+2ab+2bc+2ca$$",
+        description: "고등 수학 연산의 기초가 되는 공식입니다. 인수분해 공식과 교차하여 시험에 빈출됩니다.",
+        tip: "세 문자의 합과 각각의 제곱의 합, 두 문자씩 곱한 합 사이의 관계식을 이해합시다."
+      },
+      {
+        id: "g1s1-2",
+        grade: 1,
+        subject: "math1-1",
+        subjectName: "1학기 수학",
+        chapter: "다항식",
+        title: "곱셈공식 (세제곱)",
+        difficulty: "필수",
+        latex: "$$(a+b)^3 = a^3+3a^2b+3ab^2+b^3$$",
+        description: "곱셈공식의 전개와 변형 문제에서 주축을 이룹니다. $3ab(a+b)$ 형태로 묶어서 변형식을 자주 출제합니다.",
+        tip: "$a^3+b^3 = (a+b)^3 - 3ab(a+b)$ 와 같이 변형 공식을 암기해야 문제 풀이가 빨라집니다."
+      },
+      {
+        id: "g1s1-3",
+        grade: 1,
+        subject: "math1-1",
+        subjectName: "1학기 수학",
+        chapter: "방정식과 부등식",
+        title: "이차방정식의 근의 공식",
+        difficulty: "필수",
+        latex: "$$x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}$$",
+        description: "실근뿐 아니라 복소수 범위 내의 허근을 구할 때도 전방위적으로 사용되는 최고 핵심 공식입니다.",
+        tip: "x의 계수가 짝수(2b')일 때는 짝수 공식인 $x = \\frac{-b' \\pm \\sqrt{b'^2 - ac}}{a}$를 사용하여 계산 실수를 줄이세요."
+      },
+      {
+        id: "g1s1-4",
+        grade: 1,
+        subject: "math1-1",
+        subjectName: "1학기 수학",
+        chapter: "방정식과 부등식",
+        title: "근과 계수의 관계 (이차방정식)",
+        difficulty: "필수",
+        latex: "$$ax^2+bx+c=0 \\text{의 두 근이 } \\alpha, \\beta \\text{ 일 때,}$$ $$\\alpha + \\beta = -\\frac{b}{a}, \\quad \\alpha\\beta = \\frac{c}{a}$$",
+        description: "방정식의 실제 근을 구하지 않고도 두 근의 합과 곱을 이용해 복잡한 식의 값을 계산하는 매우 효율적인 도구입니다.",
+        tip: "인수분해, 곱셈공식 변형, 근의 판별식 등과 유기적으로 결합되어 출제됩니다."
+      },
+      {
+        id: "g1s1-5",
+        grade: 1,
+        subject: "math1-1",
+        subjectName: "1학기 수학",
+        chapter: "도형의 방정식",
+        title: "두 점 사이의 거리 공식",
+        difficulty: "필수",
+        latex: "$$d = \\sqrt{(x_2 - x_1)^2 + (y_2 - y_1)^2}$$",
+        description: "평면좌표 위에서 두 점 $A(x_1, y_1)$와 $B(x_2, y_2)$ 사이의 직선 거리를 구하는 피타고라스 정리의 좌표계 확장식입니다.",
+        tip: "제곱 형태의 계산이 주를 이루므로 부호(+/-) 실수를 하지 않도록 주의합니다."
+      },
+
+      // 1학년 2학기 수학
+      {
+        id: "g1s2-1",
+        grade: 1,
+        subject: "math1-2",
+        subjectName: "2학기 수학",
+        chapter: "집합과 명제",
+        title: "드모르간의 법칙",
+        difficulty: "필수",
+        latex: "$$(A \\cup B)^c = A^c \\cap B^c$$ $$(A \\cap B)^c = A^c \\cup B^c$$",
+        description: "집합 연산에서 여집합을 괄호 안으로 분배하면서 합집합과 교집합의 방향을 서로 교환해주는 대수학적 정리입니다.",
+        tip: "전체 괄호에 여집합($c$)이 씌워지면 안의 기호들은 반대로 뒤집힌다고 연상하세요."
+      },
+      {
+        id: "g1s2-2",
+        grade: 1,
+        subject: "math1-2",
+        subjectName: "2학기 수학",
+        chapter: "집합과 명제",
+        title: "산술·기하 평균 부등식",
+        difficulty: "심화",
+        latex: "$$a > 0, b > 0 \\text{ 일 때, } \\frac{a+b}{2} \\ge \\sqrt{ab}$$ $$\\text{(단, 등호는 } a=b \\text{ 일 때 성립)}$$",
+        description: "합과 곱이 주어진 조건에서 최대/최소를 구할 때 단골로 쓰이는 절대부등식입니다.",
+        tip: "반드시 조건 $a > 0, b > 0$ 인지 확인하고, 등호 성립 조건을 검토해야 오답을 피할 수 있습니다."
+      },
+      {
+        id: "g1s2-3",
+        grade: 1,
+        subject: "math1-2",
+        subjectName: "2학기 수학",
+        chapter: "순열과 조합",
+        title: "순열과 조합의 정의 및 연산",
+        difficulty: "필수",
+        latex: "$$_n P_r = \\frac{n!}{(n-r)!}, \\quad _n C_r = \\frac{_n P_r}{r!} = \\frac{n!}{r!(n-r)!}$$",
+        description: "순열($_n P_r$)은 순서를 고려하여 늘어놓는 가짓수, 조합($_n C_r$)은 순서 없이 대표를 뽑는 가짓수입니다.",
+        tip: "$_n C_r = _n C_{n-r}$ 성질을 활용하면 숫자가 클 때 연산이 획기적으로 줄어듭니다."
+      },
+
+      // 2학년 대수
+      {
+        id: "g2alg-1",
+        grade: 2,
+        subject: "algebra",
+        subjectName: "대수",
+        chapter: "지수와 로그",
+        title: "로그의 밑 변환 공식",
+        difficulty: "필수",
+        latex: "$$\\log_a b = \\frac{\\log_c b}{\\log_c a} \\quad (a, c \\neq 1, \\, a, b, c > 0)$$",
+        description: "밑이 서로 다른 두 로그를 연산해야 할 때, 새로운 임의의 밑 $c$를 도입하여 분수 형태로 연계해주는 필수 변환 도구입니다.",
+        tip: "밑과 진수의 위치가 바뀌면 역수가 된다는 점($_\\log_a b = \\frac{1}{\\log_b a}$)도 같은 맥락의 핵심 응용입니다."
+      },
+      {
+        id: "g2alg-2",
+        grade: 2,
+        subject: "algebra",
+        subjectName: "대수",
+        chapter: "삼각함수",
+        title: "삼각함수 사이의 관계 (제곱 관계)",
+        difficulty: "필수",
+        latex: "$$\\sin^2 \\theta + \\cos^2 \\theta = 1, \\quad \\tan \\theta = \\frac{\\sin \\theta}{\\cos \\theta}$$",
+        description: "어떤 각 $\\theta$에 대해서도 항상 성립하는 중요한 항등식으로, 복잡한 삼각 식을 간단히 바꿀 때 기본 토대가 됩니다.",
+        tip: "이를 응용해 $\\sin^2 \\theta = 1 - \\cos^2 \\theta$ 처럼 치환하는 기법을 자유자재로 다루어야 합니다."
+      },
+      {
+        id: "g2alg-3",
+        grade: 2,
+        subject: "algebra",
+        subjectName: "대수",
+        chapter: "수열",
+        title: "등차수열의 일반항 및 합 공식",
+        difficulty: "필수",
+        latex: "$$a_n = a + (n-1)d$$ $$S_n = \\frac{n[2a + (n-1)d]}{2} = \\frac{n(a + a_n)}{2}$$",
+        description: "첫째항 $a$와 공차 $d$를 활용하여 등차수열의 임의의 원소 및 처음 $n$개 항의 누적합을 구하는 대수학식입니다.",
+        tip: "합 공식은 '평균값($\\frac{a+a_n}{2}$)에 항의 개수($n$)를 곱한 형태'로 이해하면 직관적이고 기억하기 쉽습니다."
+      },
+
+      // 2학년 미적분
+      {
+        id: "g2calc-1",
+        grade: 2,
+        subject: "calculus",
+        subjectName: "미적분",
+        chapter: "수열의 극한",
+        title: "등비급수의 수렴 조건과 합 공식",
+        difficulty: "심화",
+        latex: "$$\\sum_{n=1}^{\\infty} a r^{n-1} = \\frac{a}{1-r} \\quad (|r| < 1)$$",
+        description: "무한히 더하는 등비수열인 등비급수가 수렴하기 위한 조건은 첫째항 $a=0$ 또는 공비 $-1 < r < 1$ 이며, 그때의 한계 합공식입니다.",
+        tip: "모의고사나 수능 도형 무한 반복 문제(프랙탈 구조)에서 압도적인 빈출도로 출제됩니다."
+      },
+      {
+        id: "g2calc-2",
+        grade: 2,
+        subject: "calculus",
+        subjectName: "미적분",
+        chapter: "여러 가지 함수의 미분",
+        title: "삼각함수의 덧셈정리",
+        difficulty: "필수",
+        latex: "$$\\sin(\\alpha + \\beta) = \\sin\\alpha\\cos\\beta + \\cos\\alpha\\sin\\beta$$ $$\\cos(\\alpha + \\beta) = \\cos\\alpha\\cos\\beta - \\sin\\alpha\\sin\\beta$$",
+        description: "두 각의 합이나 차에 대한 삼각함수 값을 단일 각의 삼각함수 값들로 펼쳐 연산할 수 있게 돕는 기초 기하 공식입니다.",
+        tip: "사인은 신코코신(부호유지), 코사인은 코코신신(부호반대)이라는 구전 암기 팁을 많이 씁니다."
+      },
+      {
+        id: "g2calc-3",
+        grade: 2,
+        subject: "calculus",
+        subjectName: "미적분",
+        chapter: "미분법",
+        title: "몫의 미분법",
+        difficulty: "필수",
+        latex: "$$y = \\frac{f(x)}{g(x)} \\Rightarrow y' = \\frac{f'(x)g(x) - f(x)g'(x)}{\\{g(x)\\}^2}$$",
+        description: "분수 형태로 정의된 유리스 일차/다차 함수 구조를 미분할 때 적용하는 미분 정형 패턴식입니다.",
+        tip: "분모를 제곱하고, '미그마그미'(분자 미분 x 분모 - 분자 x 분모 미분) 순서로 계산하세요."
+      }
+    ];
+
+    // ------------------------------------------
+    // 2. 일일 도전 퀴즈 데이터베이스
+    // ------------------------------------------
+    const quizDB = [
+      {
+        id: "q1",
+        subject: "math1-1",
+        subjectName: "고1 수학 (1학기)",
+        chapter: "방정식과 부등식",
+        title: "이차방정식 $2x^2 - 6x + 3 = 0$ 의 두 실근을 $\\alpha, \\beta$ 라 할 때, $(\\alpha + 2)(\\beta + 2)$ 의 값은?",
+        math: "$$\\alpha + \\beta = 3, \\quad \\alpha\\beta = \\frac{3}{2}$$",
+        options: [
+          "A) 11",
+          "B) 23/2",
+          "C) 25/2",
+          "D) 13"
+        ],
+        answerIdx: 1, // B) 23/2
+        explanation: "이차방정식의 근과 계수의 관계에 의해, 두 실근의 합 $\\alpha + \\beta = -(-6)/2 = 3$, 두 실근의 곱 $\\alpha\\beta = 3/2$ 입니다. 구하고자 하는 식은 $(\\alpha + 2)(\\beta + 2) = \\alpha\\beta + 2(\\alpha + \\beta) + 4$ 로 전개되므로, 값을 대입하면 $\\frac{3}{2} + 2(3) + 4 = \\frac{3}{2} + 10 = \\frac{23}{2}$ 입니다.",
+        relatedFormulaId: "g1s1-4" // 근과 계수의 관계 연계
+      },
+      {
+        id: "q2",
+        subject: "calculus",
+        subjectName: "고2 미적분",
+        chapter: "여러 가지 함수의 미분",
+        title: "$\\sin\\alpha = \\frac{3}{5}$, $\\cos\\beta = \\frac{12}{13}$ 이고 $\\alpha, \\beta$ 가 모두 제1사분면의 각일 때, $\\sin(\\alpha + \\beta)$ 의 값은?",
+        math: "$$\\sin(\\alpha+\\beta) = \\sin\\alpha\\cos\\beta + \\cos\\alpha\\sin\\beta$$",
+        options: [
+          "A) 36/65",
+          "B) 48/65",
+          "C) 56/65",
+          "D) 63/65"
+        ],
+        answerIdx: 2, // C) 56/65
+        explanation: "1사분면 각이므로 삼각함수 기본 제곱 공식($\\sin^2\\theta + \\cos^2\\theta = 1$)에 의해 $\\cos\\alpha = \\frac{4}{5}$, $\\sin\\beta = \\frac{5}{13}$ 가 유도됩니다. 삼각함수의 덧셈정리를 적용하면, $\\sin(\\alpha+\\beta) = \\frac{3}{5} \\times \\frac{12}{13} + \\frac{4}{5} \\times \\frac{5}{13} = \\frac{36}{65} + \\frac{20}{65} = \\frac{56}{65}$ 입니다.",
+        relatedFormulaId: "g2calc-2" // 삼각함수 덧셈정리 연계
+      }
+    ];
+
+    // ------------------------------------------
+    // 3. 앱 상태 및 기기 로컬 저장 상태
+    // ------------------------------------------
+    let appState = {
+      currentGrade: 1, // 1: 고1, 2: 고2
+      currentSubject: "math1-1", // 학년별 선택된 서브 과목
+      statusFilter: "all", // 'all' | 'todo' | 'done'
+      checkedFormulas: {}, // { formulaId: true/false } -> 로컬스토리지 연동
+      quizStatus: [false, false], // [오늘 1번 푼 여부, 오늘 2번 푼 여부] -> 로컬스토리지 연동
+      hiddenFormulas: {} // { formulaId: true/false } 가림토글 상태 (비휘발성보단 메모리 유지 지향)
+    };
+
+    // 과목 딕셔너리 정보
+    const subjectNames = {
+      "math1-1": "1학기 수학",
+      "math1-2": "2학기 수학",
+      "algebra": "대수",
+      "calculus": "미적분"
+    };
+
+    const gradeSubjects = {
+      1: ["math1-1", "math1-2"],
+      2: ["algebra", "calculus"]
+    };
+
+    // ------------------------------------------
+    // 4. 앱 초기화 (Life Cycle & Storage)
+    // ------------------------------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      // (1) 로컬스토리지 데이터 로드
+      loadFromLocalStorage();
+
+      // (2) 테마 설정 확인 및 적용
+      initTheme();
+
+      // (3) 오늘의 날짜 퀴즈 영역 바인딩
+      const today = new Date();
+      document.getElementById('quiz-date').textContent = `${today.getMonth() + 1}월 ${today.getDate()}일`;
+
+      // (4) 학년 초기화 및 데이터 렌더링
+      changeGrade(appState.currentGrade, false); // 애니메이션 스킵용 플래그 전달
+      updateOverallProgress();
+      renderQuizStatus();
+    });
+
+    // 로컬스토리지 저장 함수
+    function saveToLocalStorage() {
+      localStorage.setItem('math_master_checked', JSON.stringify(appState.checkedFormulas));
+      localStorage.setItem('math_master_quizzes', JSON.stringify(appState.quizStatus));
+      localStorage.setItem('math_master_grade', appState.currentGrade);
+      localStorage.setItem('math_master_subject', appState.currentSubject);
+    }
+
+    // 로컬스토리지 로드 함수
+    function loadFromLocalStorage() {
+      const storedChecked = localStorage.getItem('math_master_checked');
+      if (storedChecked) {
+        appState.checkedFormulas = JSON.parse(storedChecked);
+      }
+      
+      const storedQuizzes = localStorage.getItem('math_master_quizzes');
+      if (storedQuizzes) {
+        appState.quizStatus = JSON.parse(storedQuizzes);
+      }
+
+      const storedGrade = localStorage.getItem('math_master_grade');
+      if (storedGrade) {
+        appState.currentGrade = parseInt(storedGrade, 10);
+      }
+
+      const storedSubject = localStorage.getItem('math_master_subject');
+      if (storedSubject) {
+        appState.currentSubject = storedSubject;
+      }
+    }
+
+    // 진행사항 초기화 기능 (메타인지 완전 리셋)
+    function resetProgress() {
+      if (confirm("정말 학습 진도 및 일일 퀴즈 기록을 초기화하시겠습니까?\n이 작업은 되돌릴 수 없습니다.")) {
+        appState.checkedFormulas = {};
+        appState.quizStatus = [false, false];
+        appState.hiddenFormulas = {};
+        saveToLocalStorage();
+        updateOverallProgress();
+        renderQuizStatus();
+        renderFormulaCards();
+        
+        // 커스텀 리셋 피드백 토스트 생성
+        showToast("학습 기록이 깔끔하게 초기화되었습니다.");
+      }
+    }
+
+    // ------------------------------------------
+    // 5. 다크 모드 제어 모듈
+    // ------------------------------------------
+    const themeToggleBtn = document.getElementById('theme-toggle');
+    const themeToggleLightIcon = document.getElementById('theme-toggle-light-icon');
+    const themeToggleDarkIcon = document.getElementById('theme-toggle-dark-icon');
+
+    function initTheme() {
+      if (localStorage.getItem('color-theme') === 'dark' || (!('color-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+        themeToggleLightIcon.classList.remove('hidden');
+      } else {
+        document.documentElement.classList.remove('dark');
+        themeToggleDarkIcon.classList.remove('hidden');
+      }
+    }
+
+    themeToggleBtn.addEventListener('click', function() {
+      themeToggleLightIcon.classList.toggle('hidden');
+      themeToggleDarkIcon.classList.toggle('hidden');
+
+      if (localStorage.getItem('color-theme')) {
+        if (localStorage.getItem('color-theme') === 'light') {
+          document.documentElement.classList.add('dark');
+          localStorage.setItem('color-theme', 'dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+          localStorage.setItem('color-theme', 'light');
+        }
+      } else {
+        if (document.documentElement.classList.contains('dark')) {
+          document.documentElement.classList.remove('dark');
+          localStorage.setItem('color-theme', 'light');
+        } else {
+          document.documentElement.classList.add('dark');
+          localStorage.setItem('color-theme', 'dark');
+        }
+      }
+    });
+
+    // ------------------------------------------
+    // 6. UI 필터링 (학년 및 과목 전환 메커니즘)
+    // ------------------------------------------
+    function changeGrade(gradeNum, triggerSave = true) {
+      appState.currentGrade = gradeNum;
+      
+      const grade1Btn = document.getElementById('grade-1-btn');
+      const grade2Btn = document.getElementById('grade-2-btn');
+
+      // 버튼 디자인 활성화 토글
+      if (gradeNum === 1) {
+        grade1Btn.className = "flex-1 py-2.5 px-4 text-sm font-black rounded-lg transition-all focus:outline-none flex items-center justify-center gap-1.5 bg-blue-600 text-white shadow-md";
+        grade2Btn.className = "flex-1 py-2.5 px-4 text-sm font-black rounded-lg transition-all focus:outline-none flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900 hover:bg-slate-200 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800";
+      } else {
+        grade2Btn.className = "flex-1 py-2.5 px-4 text-sm font-black rounded-lg transition-all focus:outline-none flex items-center justify-center gap-1.5 bg-blue-600 text-white shadow-md";
+        grade1Btn.className = "flex-1 py-2.5 px-4 text-sm font-black rounded-lg transition-all focus:outline-none flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900 hover:bg-slate-200 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800";
+      }
+
+      // 동적 서브 과목 렌더링
+      renderSubSubjects();
+
+      // 디폴트 첫 번째 서브 과목으로 이동
+      const defaultSub = gradeSubjects[gradeNum][0];
+      // 이전 기록에 현재 과목이 유효한지 체크
+      if (gradeSubjects[gradeNum].includes(appState.currentSubject)) {
+        changeSubject(appState.currentSubject, triggerSave);
+      } else {
+        changeSubject(defaultSub, triggerSave);
+      }
+    }
+
+    function renderSubSubjects() {
+      const subContainer = document.getElementById('sub-subject-container');
+      subContainer.innerHTML = '';
+
+      const list = gradeSubjects[appState.currentGrade];
+      list.forEach(subKey => {
+        const btn = document.createElement('button');
+        btn.id = `sub-btn-${subKey}`;
+        btn.onclick = () => changeSubject(subKey);
+        btn.className = "px-4 py-2 rounded-xl text-xs font-bold transition-all border";
+        btn.textContent = subjectNames[subKey];
+        subContainer.appendChild(btn);
+      });
+    }
+
+    function changeSubject(subKey, triggerSave = true) {
+      appState.currentSubject = subKey;
+      
+      // 서브 과목들 Active 처리
+      const list = gradeSubjects[appState.currentGrade];
+      list.forEach(key => {
+        const btn = document.getElementById(`sub-btn-${key}`);
+        if (btn) {
+          if (key === subKey) {
+            btn.className = "px-4 py-2 rounded-xl text-xs font-black transition-all border-none bg-emerald-500 text-white shadow-sm";
+          } else {
+            btn.className = "px-4 py-2 rounded-xl text-xs font-bold transition-all border border-slate-200 text-slate-600 hover:bg-slate-100 dark:border-slate-800 dark:text-slate-400 dark:hover:bg-slate-800";
+          }
+        }
+      });
+
+      // 대시보드 텍스트 갱신
+      document.getElementById('current-subject-title').textContent = `${appState.currentGrade}학년 - ${subjectNames[subKey]}`;
+      document.getElementById('subject-badge').textContent = `고등학교 ${appState.currentGrade}학년`;
+
+      if (triggerSave) {
+        saveToLocalStorage();
+      }
+
+      // 카드 목록 다시 렌더링
+      renderFormulaCards();
+    }
+
+    // 마스터 상태 필터 교체
+    function changeStatusFilter(filterValue) {
+      appState.statusFilter = filterValue;
+
+      const btnAll = document.getElementById('filter-all-btn');
+      const btnTodo = document.getElementById('filter-todo-btn');
+      const btnDone = document.getElementById('filter-done-btn');
+
+      // 선택 상태 초기화
+      const inactiveStyle = "px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-slate-950 dark:text-slate-400 dark:hover:text-white";
+      const activeStyle = "px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-white text-slate-900 shadow-sm dark:bg-slate-700 dark:text-white";
+
+      btnAll.className = (filterValue === 'all') ? activeStyle : inactiveStyle;
+      btnTodo.className = (filterValue === 'todo') ? activeStyle : inactiveStyle;
+      btnDone.className = (filterValue === 'done') ? activeStyle : inactiveStyle;
+
+      renderFormulaCards();
+    }
+
+    // ------------------------------------------
+    // 7. 공식 카드 렌더링 엔진 (수식 보호 장치 적용)
+    // ------------------------------------------
+    function renderFormulaCards() {
+      const grid = document.getElementById('formula-grid');
+      const emptyState = document.getElementById('empty-state');
+      grid.innerHTML = '';
+
+      // 조건 필터링
+      const filteredList = formulasDB.filter(f => {
+        // 학년 & 과목 검수
+        if (f.grade !== appState.currentGrade || f.subject !== appState.currentSubject) return false;
+        
+        // 완료 여부 검수
+        const isMastered = !!appState.checkedFormulas[f.id];
+        if (appState.statusFilter === 'todo' && isMastered) return false;
+        if (appState.statusFilter === 'done' && !isMastered) return false;
+
+        return true;
+      });
+
+      if (filteredList.length === 0) {
+        grid.className = "hidden";
+        emptyState.classList.remove('hidden');
+        emptyState.classList.add('flex');
+        return;
+      } else {
+        emptyState.classList.add('hidden');
+        emptyState.classList.remove('flex');
+        grid.className = "grid grid-cols-1 md:grid-cols-2 gap-6";
+      }
+
+      filteredList.forEach(formula => {
+        const isMastered = !!appState.checkedFormulas[formula.id];
+        const isHidden = !!appState.hiddenFormulas[formula.id];
+
+        const card = document.createElement('div');
+        card.id = `card-${formula.id}`;
+        card.className = `group bg-white dark:bg-[#1e293b] rounded-2xl border transition-all duration-300 flex flex-col justify-between overflow-hidden shadow-premium dark:shadow-premium-dark ${
+          isMastered 
+            ? 'border-emerald-300/60 dark:border-emerald-900/60 bg-emerald-500/[0.01]' 
+            : 'border-slate-200/60 dark:border-slate-800'
+        }`;
+
+        // 카드 상단 영역
+        const difficultyColor = formula.difficulty === '필수' 
+          ? 'bg-blue-100 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400' 
+          : 'bg-amber-100 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400';
+
+        card.innerHTML = `
+          <div class="p-6 space-y-4">
+            <!-- 태그 & 메타 정보 -->
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-extrabold tracking-wide text-slate-400 dark:text-slate-500 uppercase">#단원: ${formula.chapter}</span>
+              <div class="flex items-center space-x-2">
+                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${difficultyColor}">${formula.difficulty}</span>
+                ${isMastered ? `
+                  <span class="bounce-badge text-[10px] font-black bg-emerald-500 text-white px-2 py-0.5 rounded-full flex items-center gap-1">
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path>
+                    </svg>
+                    마스터
+                  </span>
+                ` : ''}
+              </div>
+            </div>
+
+            <!-- 제목 및 설명 -->
+            <div>
+              <h4 class="font-black text-slate-800 dark:text-slate-100 text-base leading-snug group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">${formula.title}</h4>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">${formula.description}</p>
+            </div>
+
+            <!-- 수식 전용 뷰어 영역 (암기 가림 토글 포함) -->
+            <div class="relative bg-slate-50 dark:bg-slate-900 rounded-xl p-5 min-h-[100px] flex items-center justify-center border border-slate-100 dark:border-slate-800/60 overflow-x-auto">
+              <!-- 암기 가림막 오버레이 -->
+              <div id="cover-${formula.id}" class="${isHidden ? 'flex' : 'hidden'} absolute inset-0 bg-slate-200/90 dark:bg-slate-800/95 backdrop-blur-sm rounded-xl items-center justify-center flex-col space-y-2 z-10 p-4 text-center cursor-pointer" onclick="toggleFormulaCover('${formula.id}')">
+                <svg class="w-6 h-6 text-slate-500 dark:text-slate-400 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                </svg>
+                <span class="text-xs font-bold text-slate-600 dark:text-slate-300">공식 가림막 활성화 중</span>
+                <span class="text-[10px] text-slate-400">클릭하면 공식을 볼 수 있습니다.</span>
+              </div>
+
+              <!-- LaTeX 수식 콘텐츠 영역 -->
+              <div class="math-font text-lg text-slate-900 dark:text-white text-center w-full focus:outline-none">
+                ${formula.latex}
+              </div>
+            </div>
+
+            <!-- 공식 공부 꿀팁 제공 -->
+            <div class="text-[10px] leading-relaxed bg-blue-50/50 dark:bg-blue-950/20 text-blue-800/80 dark:text-blue-300/80 p-3 rounded-lg flex items-start gap-1.5 border border-blue-100/30">
+              <span class="font-extrabold text-blue-600 shrink-0">💡 TIP:</span>
+              <span>${formula.tip}</span>
+            </div>
+          </div>
+
+          <!-- 하단 컨트롤 바 -->
+          <div class="bg-slate-50 dark:bg-slate-900/40 px-6 py-3.5 border-t border-slate-100 dark:border-slate-800 flex justify-between items-center gap-2">
+            <!-- 가림막 토글 버튼 -->
+            <button onclick="toggleFormulaCover('${formula.id}')" class="flex items-center gap-1 text-[11px] font-bold text-slate-500 hover:text-slate-900 dark:hover:text-white px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-all select-none">
+              ${isHidden ? `
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"></path>
+                </svg>
+                수식 보이기
+              ` : `
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                </svg>
+                공식 가리기
+              `}
+            </button>
+
+            <!-- 메타인지 체크 버튼 -->
+            <button onclick="toggleFormulaChecked('${formula.id}')" class="flex items-center gap-1 text-[11px] font-black focus:outline-none transition-all px-3 py-1.5 rounded-lg select-none shadow-sm ${
+              isMastered 
+                ? 'bg-slate-200 hover:bg-slate-300 text-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200' 
+                : 'bg-emerald-500 hover:bg-emerald-600 text-white shadow-emerald-500/10'
+            }">
+              ${isMastered ? `
+                <svg class="w-3.5 h-3.5 text-slate-600 dark:text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 1121.21 7.89"></path>
+                </svg>
+                복습하기로 돌리기
+              ` : `
+                <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path>
+                </svg>
+                알아요! (Master)
+              `}
+            </button>
+          </div>
+        `;
+
+        grid.appendChild(card);
+      });
+
+      // 동적 수식 MathJax 바인딩 업데이트
+      if (window.MathJax && typeof window.MathJax.typesetPromise === 'function') {
+        window.MathJax.typesetPromise();
+      }
+    }
+
+    // ------------------------------------------
+    // 8. 메타인지 학습 로직 (알기 토글 / 가림막 토글)
+    // ------------------------------------------
+    function toggleFormulaCover(id) {
+      appState.hiddenFormulas[id] = !appState.hiddenFormulas[id];
+      renderFormulaCards();
+    }
+
+    function toggleFormulaChecked(id) {
+      const originalValue = !!appState.checkedFormulas[id];
+      appState.checkedFormulas[id] = !originalValue;
+      
+      saveToLocalStorage();
+      updateOverallProgress();
+      renderFormulaCards();
+
+      // UI 애니메이션 및 가벼운 피드백용 토스트
+      if (!originalValue) {
+        showToast("공식을 하나 마스터했습니다! 🥳", "success");
+      } else {
+        showToast("이해를 돕기 위해 복습 목록으로 설정되었습니다.", "info");
+      }
+    }
+
+    // ------------------------------------------
+    // 9. 성취도 & 학습 달성률 갱신 모듈
+    // ------------------------------------------
+    function updateOverallProgress() {
+      const overallPercentText = document.getElementById('overall-percentage');
+      const progressFill = document.getElementById('progress-bar-fill');
+      const checkedCountText = document.getElementById('checked-count');
+      const totalCountText = document.getElementById('total-count');
+
+      const totalFormulas = formulasDB.length;
+      let checkedCount = 0;
+
+      formulasDB.forEach(f => {
+        if (appState.checkedFormulas[f.id]) {
+          checkedCount++;
+        }
+      });
+
+      const percentage = totalFormulas > 0 ? Math.round((checkedCount / totalFormulas) * 100) : 0;
+
+      overallPercentText.textContent = `${percentage}%`;
+      progressFill.style.width = `${percentage}%`;
+      checkedCountText.textContent = checkedCount;
+      totalCountText.textContent = totalFormulas;
+    }
+
+    // ------------------------------------------
+    // 10. 일일 도전! 미니 퀴즈 기능 모듈
+    // ------------------------------------------
+    let selectedQuizIdx = 0;
+
+    function renderQuizStatus() {
+      // 퀴즈 1, 2 상태 UI 바인딩
+      const q1Badge = document.getElementById('quiz-1-badge');
+      const q2Badge = document.getElementById('quiz-2-badge');
+      const q1Sub = document.getElementById('quiz-1-subject');
+      const q2Sub = document.getElementById('quiz-2-subject');
+
+      q1Sub.textContent = quizDB[0].subjectName;
+      q2Sub.textContent = quizDB[1].subjectName;
+
+      if (appState.quizStatus[0]) {
+        q1Badge.className = "w-7 h-7 rounded-lg bg-emerald-500 text-white flex items-center justify-center font-black text-xs bounce-badge";
+        q1Badge.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>`;
+      } else {
+        q1Badge.className = "w-7 h-7 rounded-lg bg-slate-700 text-slate-300 flex items-center justify-center font-bold text-xs";
+        q1Badge.innerHTML = "1";
+      }
+
+      if (appState.quizStatus[1]) {
+        q2Badge.className = "w-7 h-7 rounded-lg bg-emerald-500 text-white flex items-center justify-center font-black text-xs bounce-badge";
+        q2Badge.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>`;
+      } else {
+        q2Badge.className = "w-7 h-7 rounded-lg bg-slate-700 text-slate-300 flex items-center justify-center font-bold text-xs";
+        q2Badge.innerHTML = "2";
+      }
+
+      const totalSolved = appState.quizStatus.filter(Boolean).length;
+      document.getElementById('quiz-score-display').textContent = `${totalSolved} / 2 문제 해결`;
+    }
+
+    // 퀴즈 풀기 모달 창 활성화
+    function openQuizModal(idx) {
+      selectedQuizIdx = idx;
+      const quiz = quizDB[idx];
+
+      document.getElementById('quiz-modal-tag').textContent = `#단원: ${quiz.chapter} (${quiz.subjectName})`;
+      document.getElementById('quiz-modal-title').textContent = quiz.title;
+      document.getElementById('quiz-modal-math').textContent = quiz.math;
+
+      // 피드백 박스 감추기
+      const feedbackBox = document.getElementById('quiz-feedback-box');
+      feedbackBox.classList.add('hidden');
+
+      // 보기 옵션 빌드
+      const optionsContainer = document.getElementById('quiz-options-container');
+      optionsContainer.innerHTML = '';
+
+      quiz.options.forEach((opt, oIdx) => {
+        const optBtn = document.createElement('button');
+        optBtn.id = `opt-btn-${oIdx}`;
+        optBtn.onclick = () => selectQuizOption(oIdx);
+        optBtn.className = "w-full text-left p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-all focus:outline-none flex items-center justify-between";
+        optBtn.innerHTML = `
+          <span>${opt}</span>
+          <span class="opt-indicator w-5 h-5 rounded-full border border-slate-300 dark:border-slate-700 flex items-center justify-center"></span>
+        `;
+        optionsContainer.appendChild(optBtn);
+      });
+
+      // 제출하기 버튼 활성화 상태 복원
+      const submitBtn = document.getElementById('quiz-submit-btn');
+      submitBtn.disabled = true;
+      submitBtn.onclick = () => submitQuizAnswer(idx);
+      submitBtn.textContent = "제출하기";
+
+      // 모달 표시 애니메이션
+      const modal = document.getElementById('quiz-modal');
+      const content = document.getElementById('quiz-modal-content');
+      modal.classList.remove('hidden');
+      setTimeout(() => {
+        content.classList.remove('scale-95', 'opacity-0');
+        content.classList.add('scale-100', 'opacity-100');
+      }, 50);
+
+      // 수식 렌더링 호출
+      if (window.MathJax && typeof window.MathJax.typesetPromise === 'function') {
+        window.MathJax.typesetPromise();
+      }
+    }
+
+    // 모달 비활성화
+    function closeQuizModal() {
+      const modal = document.getElementById('quiz-modal');
+      const content = document.getElementById('quiz-modal-content');
+      
+      content.classList.remove('scale-100', 'opacity-100');
+      content.classList.add('scale-95', 'opacity-0');
+      setTimeout(() => {
+        modal.classList.add('hidden');
+      }, 200);
+    }
+
+    let selectedOptionIdx = null;
+
+    // 객관식 선택 이벤트
+    function selectQuizOption(oIdx) {
+      selectedOptionIdx = oIdx;
+
+      // 이미 풀어서 정답이 공개된 상태라면 입력을 차단합니다.
+      const feedbackBox = document.getElementById('quiz-feedback-box');
+      if (!feedbackBox.classList.contains('hidden')) return;
+
+      const submitBtn = document.getElementById('quiz-submit-btn');
+      submitBtn.disabled = false;
+
+      // UI 디자인 토글
+      const quiz = quizDB[selectedQuizIdx];
+      quiz.options.forEach((opt, idx) => {
+        const btn = document.getElementById(`opt-btn-${idx}`);
+        const indicator = btn.querySelector('.opt-indicator');
+        if (idx === oIdx) {
+          btn.className = "w-full text-left p-3.5 rounded-xl border border-blue-500 bg-blue-500/[0.04] text-xs sm:text-sm font-black text-blue-600 dark:text-blue-400 transition-all focus:outline-none flex items-center justify-between";
+          indicator.className = "opt-indicator w-5 h-5 rounded-full bg-blue-600 border border-blue-600 text-white flex items-center justify-center text-[10px] font-bold";
+          indicator.innerHTML = "✓";
+        } else {
+          btn.className = "w-full text-left p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-all focus:outline-none flex items-center justify-between";
+          indicator.className = "opt-indicator w-5 h-5 rounded-full border border-slate-300 dark:border-slate-700 flex items-center justify-center";
+          indicator.innerHTML = "";
+        }
+      });
+    }
+
+    // 퀴즈 채점 로직 및 피드백 전송
+    function submitQuizAnswer(quizIdx) {
+      if (selectedOptionIdx === null) return;
+
+      const quiz = quizDB[quizIdx];
+      const isCorrect = selectedOptionIdx === quiz.answerIdx;
+
+      const feedbackBox = document.getElementById('quiz-feedback-box');
+      const feedbackIcon = document.getElementById('quiz-feedback-result-icon');
+      const feedbackResultText = document.getElementById('quiz-feedback-result-text');
+      const feedbackExp = document.getElementById('quiz-feedback-explanation');
+      const linkBtn = document.getElementById('quiz-link-to-formula');
+      const submitBtn = document.getElementById('quiz-submit-btn');
+      const modalContent = document.getElementById('quiz-modal-content');
+
+      feedbackBox.classList.remove('hidden');
+
+      if (isCorrect) {
+        // 정답 피드백 처리
+        feedbackBox.className = "p-4 rounded-xl border border-emerald-200 dark:border-emerald-900 bg-emerald-50/50 dark:bg-emerald-950/20";
+        feedbackIcon.className = "w-5 h-5 flex items-center justify-center rounded-full bg-emerald-500 text-white text-xs font-black";
+        feedbackIcon.innerHTML = "✓";
+        feedbackResultText.className = "text-sm font-bold text-emerald-800 dark:text-emerald-300";
+        feedbackResultText.textContent = "정답입니다! 훌륭합니다 🎉";
+
+        // 멋진 폭죽 축하 효과 발현
+        confetti({
+          particleCount: 80,
+          spread: 60,
+          origin: { y: 0.7 }
+        });
+
+        // 퀴즈 해결 완료 기록 반영
+        appState.quizStatus[quizIdx] = true;
+        saveToLocalStorage();
+        renderQuizStatus();
+      } else {
+        // 오답 피드백 및 카드 좌우 쉐이크 애니메이션 적용
+        feedbackBox.className = "p-4 rounded-xl border border-rose-200 dark:border-rose-900 bg-rose-50/50 dark:bg-rose-950/20";
+        feedbackIcon.className = "w-5 h-5 flex items-center justify-center rounded-full bg-rose-500 text-white text-xs font-black";
+        feedbackIcon.innerHTML = "✕";
+        feedbackResultText.className = "text-sm font-bold text-rose-800 dark:text-rose-300";
+        feedbackResultText.textContent = "아쉽게도 틀렸습니다. 다시 고민해 보세요!";
+
+        // 쉐이크 효과
+        modalContent.classList.add('shake-anim');
+        setTimeout(() => {
+          modalContent.classList.remove('shake-anim');
+        }, 500);
+      }
+
+      // 퀴즈 상세 해설 노출
+      feedbackExp.textContent = quiz.explanation;
+
+      // 연계 공식 학습 이동 버튼 바인딩
+      linkBtn.onclick = () => {
+        closeQuizModal();
+        jumpToFormulaCard(quiz.relatedFormulaId);
+      };
+
+      // 제출 완료 후 더 이상의 오클릭 차단 및 버튼 스타일 조정
+      submitBtn.textContent = "풀이 완료";
+      submitBtn.disabled = true;
+    }
+
+    // 퀴즈 해설의 공식으로 부드럽게 점프하기
+    function jumpToFormulaCard(formulaId) {
+      const formula = formulasDB.find(f => f.id === formulaId);
+      if (!formula) return;
+
+      // 1단계: 해당 공식의 학년과 소과목 탭으로 전환
+      appState.statusFilter = "all"; // 전체 탭으로 초기화해야 오류가 없습니다.
+      changeStatusFilter("all");
+      changeGrade(formula.grade, false);
+      changeSubject(formula.subject, true);
+
+      // 2단계: DOM 렌더링 완료 시간을 약간 대기한 뒤 해당 카드 스크롤 포커싱 및 시각 하이라이트
+      setTimeout(() => {
+        const cardElement = document.getElementById(`card-${formulaId}`);
+        if (cardElement) {
+          cardElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          cardElement.classList.add('ring-4', 'ring-blue-500/80', 'scale-102');
+          
+          showToast(`'${formula.title}' 연계 공식으로 스크롤 이동했습니다! ✨`);
+
+          setTimeout(() => {
+            cardElement.classList.remove('ring-4', 'ring-blue-500/80', 'scale-102');
+          }, 3000);
+        }
+      }, 500);
+    }
+
+    // ------------------------------------------
+    // 11. 커스텀 인터랙티브 알림 모듈 (Toast)
+    // ------------------------------------------
+    function showToast(message, type = "success") {
+      // 기존 떠있는 토스트가 있으면 제거
+      const prevToast = document.getElementById('app-toast');
+      if (prevToast) prevToast.remove();
+
+      const toast = document.createElement('div');
+      toast.id = "app-toast";
+      toast.className = "fixed bottom-5 left-1/2 transform -translate-x-1/2 z-50 px-5 py-3 rounded-2xl text-white text-xs sm:text-sm font-extrabold shadow-2xl flex items-center gap-2.5 transition-all duration-300 opacity-0 translate-y-2 pointer-events-none";
+
+      if (type === "success") {
+        toast.className += " bg-emerald-600 border border-emerald-500";
+      } else if (type === "info") {
+        toast.className += " bg-blue-600 border border-blue-500";
+      } else {
+        toast.className += " bg-slate-800 dark:bg-slate-700 border border-slate-700";
+      }
+
+      toast.innerHTML = `
+        <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+        </svg>
+        <span>${message}</span>
+      `;
+
+      document.body.appendChild(toast);
+
+      // 나타나기 애니메이션
+      setTimeout(() => {
+        toast.classList.remove('opacity-0', 'translate-y-2');
+        toast.classList.add('opacity-100', 'translate-y-0');
+      }, 50);
+
+      // 3초 후 페이드아웃 및 소멸
+      setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+  </script>
+</body>
+</html>
